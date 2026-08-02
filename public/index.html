@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>API de Conversión de Unidades</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; color: #222; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+  h2 { margin-top: 30px; }
+  a { color: #0b5fff; }
+</style>
+</head>
+<body>
+  <h1>API de Conversión de Unidades</h1>
+  <p>API REST construida con Node.js y Netlify Functions.</p>
+
+  <h2>Distancia</h2>
+  <p>Unidades: metros, kilometros, centimetros, millas, yardas, pies, pulgadas</p>
+  <p><code>/api/convert-distance?value=5&from=kilometros&to=millas</code></p>
+
+  <h2>Temperatura</h2>
+  <p>Unidades: celsius, kelvin, fahrenheit</p>
+  <p><code>/api/convert-temperature?value=100&from=celsius&to=fahrenheit</code></p>
+
+  <h2>Peso</h2>
+  <p>Unidades: kilos, gramos, toneladas, libras, onzas</p>
+  <p><code>/api/convert-weight?value=10&from=kilos&to=libras</code></p>
+</body>
+</html>

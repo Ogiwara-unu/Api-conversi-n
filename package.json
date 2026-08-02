@@ -1,0 +1,11 @@
+{
+  "name": "api-conversiones-unidades",
+  "version": "1.0.0",
+  "description": "API REST en Netlify Functions para conversión de unidades (distancia, temperatura, peso)",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}
