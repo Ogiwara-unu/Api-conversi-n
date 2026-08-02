@@ -2,28 +2,363 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<title>API de Conversión de Unidades</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>変換 API — Conversión de Unidades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; color: #222; }
-  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
-  h2 { margin-top: 30px; }
-  a { color: #0b5fff; }
+  :root {
+    --paper: #ece3d0;
+    --paper-deep: #ddcfae;
+    --card: #f4ecdc;
+    --ink: #221d17;
+    --ink-soft: #52493d;
+    --vermillion: #a6321d;
+    --vermillion-deep: #7f2415;
+    --gold: #b6862f;
+    --sage: #7c8567;
+    --rule: rgba(34, 29, 23, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(166,50,29,0.07), transparent 60%),
+      var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(34,29,23,0.02) 0px, transparent 1px, transparent 2px),
+      repeating-linear-gradient(90deg, rgba(34,29,23,0.015) 0px, transparent 1px, transparent 2px);
+    z-index: 0;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+
+  /* ---------- HERO ---------- */
+  header.hero {
+    position: relative;
+    padding: 72px 0 56px;
+    overflow: hidden;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .kanji-watermark {
+    position: absolute;
+    top: -40px;
+    right: -20px;
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(140px, 30vw, 260px);
+    font-weight: 700;
+    color: var(--ink);
+    opacity: 0.05;
+    line-height: 1;
+    user-select: none;
+    z-index: 0;
+  }
+
+  .hero-inner { position: relative; z-index: 1; }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .seal {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 6px;
+    background: var(--vermillion);
+    color: #f4ecdc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--vermillion-deep);
+    transform: rotate(-2deg);
+    letter-spacing: -2px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+    font-size: clamp(34px, 5.4vw, 52px);
+    margin: 0 0 14px;
+    letter-spacing: 0.01em;
+  }
+
+  h1 .sub {
+    display: block;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500;
+    font-size: 0.36em;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero p.desc {
+    max-width: 46ch;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 0;
+  }
+
+  .hero-base {
+    margin-top: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .hero-base .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); flex-shrink:0; }
+  .hero-base code { color: var(--ink); }
+
+  /* ---------- CLOUD DIVIDER ---------- */
+  .cloud-divider { display: block; width: 100%; height: 46px; margin: 8px 0 6px; }
+  .cloud-divider path { fill: var(--vermillion); opacity: 0.14; }
+
+  /* ---------- ENDPOINT CARDS ---------- */
+  .endpoints { display: flex; flex-direction: column; gap: 28px; margin-top: 46px; }
+
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 30px 30px 26px 108px;
+    box-shadow: 0 1px 0 rgba(34,29,23,0.05);
+  }
+
+  .card .glyph {
+    position: absolute;
+    left: 26px;
+    top: 26px;
+    width: 62px;
+    height: 62px;
+    border: 2px solid var(--vermillion);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 30px;
+    color: var(--vermillion);
+    background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(166,50,29,0.05) 6px 7px);
+  }
+
+  .card h2 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+
+  .card .romaji {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 16px;
+  }
+
+  .units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .unit-tag {
+    font-size: 12.5px;
+    padding: 4px 11px;
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    color: var(--ink-soft);
+    background: var(--paper);
+  }
+
+  .endpoint-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--ink);
+    color: #ece3d0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .endpoint-line .method {
+    color: var(--sage);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .example {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .example a { color: var(--vermillion-deep); text-decoration: none; border-bottom: 1px dotted var(--vermillion-deep); }
+  .example a:hover { color: var(--vermillion); }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    margin-top: 64px;
+    padding-top: 26px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  footer .stamp {
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--vermillion);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    color: var(--vermillion);
+    font-size: 18px;
+    transform: rotate(4deg);
+  }
+
+  footer .credit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+
+  @media (max-width: 560px) {
+    .card { padding: 96px 20px 22px; }
+    .card .glyph { left: 20px; top: -8px; }
+  }
 </style>
 </head>
 <body>
-  <h1>API de Conversión de Unidades</h1>
-  <p>API REST construida con Node.js y Netlify Functions.</p>
+  <div class="wrap">
 
-  <h2>Distancia</h2>
-  <p>Unidades: metros, kilometros, centimetros, millas, yardas, pies, pulgadas</p>
-  <p><code>/api/convert-distance?value=5&from=kilometros&to=millas</code></p>
+    <header class="hero">
+      <span class="kanji-watermark">変換</span>
+      <div class="hero-inner">
+        <div class="eyebrow-row">
+          <div class="seal">API</div>
+          <span class="eyebrow">Netlify Functions · JSON REST</span>
+        </div>
+        <h1>変換 API<span class="sub">Conversión de unidades — distancia, temperatura y peso</span></h1>
+        <p class="desc">Tres endpoints serverless construidos en Node.js. Cada uno recibe un valor y dos unidades por query string, y responde con el resultado y la fórmula aplicada.</p>
+        <div class="hero-base">
+          <span class="dot"></span>
+          <span>Base:</span>
+          <code>https://api-conversiones-tarea1.netlify.app/api/</code>
+        </div>
+      </div>
+    </header>
 
-  <h2>Temperatura</h2>
-  <p>Unidades: celsius, kelvin, fahrenheit</p>
-  <p><code>/api/convert-temperature?value=100&from=celsius&to=fahrenheit</code></p>
+    <svg class="cloud-divider" viewBox="0 0 800 46" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C40,10 60,10 100,25 C130,36 150,14 190,22 C230,30 250,8 300,20 C340,30 370,12 410,24 C450,34 480,10 520,20 C560,30 590,10 630,22 C670,32 700,14 740,22 C765,27 785,20 800,24 L800,46 L0,46 Z"/>
+    </svg>
 
-  <h2>Peso</h2>
-  <p>Unidades: kilos, gramos, toneladas, libras, onzas</p>
-  <p><code>/api/convert-weight?value=10&from=kilos&to=libras</code></p>
+    <section class="endpoints">
+
+      <article class="card">
+        <div class="glyph">距</div>
+        <h2>Distancia</h2>
+        <p class="romaji">kyori · distance</p>
+        <div class="units">
+          <span class="unit-tag">metros</span>
+          <span class="unit-tag">kilometros</span>
+          <span class="unit-tag">centimetros</span>
+          <span class="unit-tag">millas</span>
+          <span class="unit-tag">yardas</span>
+          <span class="unit-tag">pies</span>
+          <span class="unit-tag">pulgadas</span>
+        </div>
+        <div class="endpoint-line">
+          <span class="method">GET</span>
+          <span>/api/convert-distance?value=5&amp;from=kilometros&amp;to=millas</span>
+        </div>
+        <p class="example">Probar: <a href="https://api-conversiones-tarea1.netlify.app/api/convert-distance?value=5&from=kilometros&to=millas" target="_blank" rel="noopener">value=5&amp;from=kilometros&amp;to=millas</a></p>
+      </article>
+
+      <article class="card">
+        <div class="glyph">温</div>
+        <h2>Temperatura</h2>
+        <p class="romaji">ondo · temperature</p>
+        <div class="units">
+          <span class="unit-tag">celsius</span>
+          <span class="unit-tag">kelvin</span>
+          <span class="unit-tag">fahrenheit</span>
+        </div>
+        <div class="endpoint-line">
+          <span class="method">GET</span>
+          <span>/api/convert-temperature?value=100&amp;from=celsius&amp;to=fahrenheit</span>
+        </div>
+        <p class="example">Probar: <a href="https://api-conversiones-tarea1.netlify.app/api/convert-temperature?value=100&from=celsius&to=fahrenheit" target="_blank" rel="noopener">value=100&amp;from=celsius&amp;to=fahrenheit</a></p>
+      </article>
+
+      <article class="card">
+        <div class="glyph">重</div>
+        <h2>Peso</h2>
+        <p class="romaji">omosa · weight</p>
+        <div class="units">
+          <span class="unit-tag">kilos</span>
+          <span class="unit-tag">gramos</span>
+          <span class="unit-tag">toneladas</span>
+          <span class="unit-tag">libras</span>
+          <span class="unit-tag">onzas</span>
+        </div>
+        <div class="endpoint-line">
+          <span class="method">GET</span>
+          <span>/api/convert-weight?value=10&amp;from=kilos&amp;to=libras</span>
+        </div>
+        <p class="example">Probar: <a href="https://api-conversiones-tarea1.netlify.app/api/convert-weight?value=10&from=kilos&to=libras" target="_blank" rel="noopener">value=10&amp;from=kilos&amp;to=libras</a></p>
+      </article>
+
+    </section>
+
+    <footer>
+      <div class="stamp">印</div>
+      <div class="credit">Randall Álvarez Chévez<br>Node.js · Netlify Functions</div>
+    </footer>
+
+  </div>
 </body>
 </html>

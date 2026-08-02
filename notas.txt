@@ -1,6 +1,159 @@
 Randall Álvarez Chévez
 
+Tarea 1 - API REST de Conversión de Unidades (Netlify Functions)
+
 Enlace de la API:
+https://api-conversiones-tarea1.netlify.app/
 
+Repositorio / código fuente:
+(agregar aquí el link a tu repositorio de GitHub)
 
+------------------------------------------------------------
+ENDPOINTS DISPONIBLES
+------------------------------------------------------------
 
+1. Conversión de distancia
+GET /api/convert-distance?value={valor}&from={unidad}&to={unidad}
+Unidades soportadas: metros, kilometros, centimetros, millas, yardas, pies, pulgadas
+
+2. Conversión de temperatura
+GET /api/convert-temperature?value={valor}&from={unidad}&to={unidad}
+Unidades soportadas: celsius, kelvin, fahrenheit
+
+3. Conversión de peso
+GET /api/convert-weight?value={valor}&from={unidad}&to={unidad}
+Unidades soportadas: kilos, gramos, toneladas, libras, onzas
+
+------------------------------------------------------------
+EJEMPLOS DE CONSULTAS Y RESPUESTAS
+------------------------------------------------------------
+
+--- Distancia ---
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-distance?value=5&from=kilometros&to=millas
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 5,
+    "from": "kilometros",
+    "to": "millas",
+    "result": 3.106864,
+    "formula": "value * 0.621371"
+  }
+}
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-distance?value=100&from=metros&to=pies
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 100,
+    "from": "metros",
+    "to": "pies",
+    "result": 328.08399,
+    "formula": "value * 3.28084"
+  }
+}
+
+--- Temperatura ---
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-temperature?value=25&from=celsius&to=fahrenheit
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 25,
+    "from": "celsius",
+    "to": "fahrenheit",
+    "result": 77,
+    "formula": "(value * 9/5) + 32"
+  }
+}
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-temperature?value=300&from=kelvin&to=celsius
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 300,
+    "from": "kelvin",
+    "to": "celsius",
+    "result": 26.85,
+    "formula": "value - 273.15"
+  }
+}
+
+--- Peso ---
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-weight?value=50&from=kilos&to=libras
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 50,
+    "from": "kilos",
+    "to": "libras",
+    "result": 110.231221,
+    "formula": "value * 2.204623"
+  }
+}
+
+Consulta:
+https://api-conversiones-tarea1.netlify.app/api/convert-weight?value=1000&from=gramos&to=kilos
+
+Respuesta:
+{
+  "success": true,
+  "data": {
+    "value": 1000,
+    "from": "gramos",
+    "to": "kilos",
+    "result": 1,
+    "formula": "value * 0.001"
+  }
+}
+
+------------------------------------------------------------
+EJEMPLO DE MANEJO DE ERRORES
+------------------------------------------------------------
+
+Consulta (unidad no válida):
+https://api-conversiones-tarea1.netlify.app/api/convert-distance?value=5&from=kilometro&to=millas
+
+Respuesta:
+{
+  "success": false,
+  "error": "Unidad no válida",
+  "message": "La unidad 'kilometro' no está soportada"
+}
+
+Consulta (parámetro faltante):
+https://api-conversiones-tarea1.netlify.app/api/convert-weight?value=10&from=kilos
+
+Respuesta:
+{
+  "success": false,
+  "error": "Parámetros faltantes",
+  "message": "Debe enviar 'value', 'from' y 'to' como query parameters"
+}
+
+Consulta (valor no numérico):
+https://api-conversiones-tarea1.netlify.app/api/convert-temperature?value=abc&from=celsius&to=fahrenheit
+
+Respuesta:
+{
+  "success": false,
+  "error": "Valor inválido",
+  "message": "'abc' no es un número válido"
+}
